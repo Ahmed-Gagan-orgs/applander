@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import type { AppLanderConfig, ThemePreset } from '@/types/config';
 import { getConfig } from '@/lib/config';
 import dynamic from 'next/dynamic';
@@ -30,6 +31,7 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
 }
 
 function EditorProviderInner({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const [isEditing, setIsEditing] = useState(false);
   const [config, setConfig] = useState<AppLanderConfig>(() => getConfig());
   const [isDirty, setIsDirty] = useState(false);
@@ -57,11 +59,13 @@ function EditorProviderInner({ children }: { children: React.ReactNode }) {
       });
       if (res.ok) {
         setIsDirty(false);
+        // Refresh server components to pick up the new config file
+        router.refresh();
       }
     } catch (err) {
       console.error('Failed to save config:', err);
     }
-  }, [config]);
+  }, [config, router]);
 
   // Apply theme changes live
   useEffect(() => {
